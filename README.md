@@ -4,8 +4,6 @@ Multi-tenant B2B SaaS for inspections, incidents and tasks.
 
 Each company gets its own space with branches. Workers complete checklists and report incidents, and Rondo turns problems into tasks with a responsible person and a deadline.
 
-> In development. The app shell is in place; features arrive one pull request at a time.
-
 ## Stack
 
 In use: Next.js, TypeScript, Tailwind CSS, shadcn/ui conventions, Vitest, GitHub Actions.
