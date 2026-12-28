@@ -6,20 +6,22 @@ Each company gets its own space with branches. Workers complete checklists and r
 
 ## Stack
 
-In use: Next.js, TypeScript, Tailwind CSS, shadcn/ui conventions, Vitest, GitHub Actions.
+In use: Next.js, TypeScript, Tailwind CSS, shadcn/ui conventions, Supabase (PostgreSQL, RLS, Auth), Vitest, pgTAP, GitHub Actions.
 
-Planned: Supabase (PostgreSQL, RLS, Auth), Stripe Billing, Playwright, Sentry, Docker, AWS ECS with Terraform.
+Planned: Stripe Billing, Playwright, Sentry, Docker, AWS ECS with Terraform.
 
 ## Getting started
 
-Requires Node 22.13 or newer.
+Requires Node 22.13 or newer and Docker.
 
 ```bash
 npm install
+cp .env.example .env.local
+npm run db:start
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000 and create an account. Emails sent locally don't leave your computer: read them at http://127.0.0.1:55324.
 
 ## Scripts
 
@@ -31,16 +33,55 @@ Open http://localhost:3000.
 | `npm run format` | Format with Prettier |
 | `npm run typecheck` | Check types |
 | `npm test` | Run unit tests |
+| `npm run db:start` | Start the local Supabase (database, sign-in, test mailbox) and apply migrations |
+| `npm run db:reset` | Rebuild the local database from the migrations |
+| `npm run db:test` | Run the database tests |
+| `npm run db:lint` | Check the database functions |
+| `npm run db:types` | Regenerate TypeScript types after a migration |
+| `npm run db:stop` | Stop the local Supabase |
+
+## Data isolation
+
+Every company's data lives in the same tables, and PostgreSQL keeps it apart:
+
+- **Row level security** is on for every table. A test fails if a new table is added without it.
+- **Composite foreign keys** include the company, so a person can't be linked to another company's branch even by code that bypasses RLS.
+- **Privileges** start from nothing. Signed-out visitors can't read any table.
+
+| | Owner | Manager | Worker | Auditor |
+| --- | --- | --- | --- | --- |
+| See branches | All | Assigned | Assigned | All |
+| See people in the company | Yes | Yes | Yes | Yes |
+| Edit the company, branches and roles | Yes | No | No | No |
+
+A company always keeps at least one owner.
+
+The local ports start at 55320, so Rondo can run next to another Supabase project.
+
+## Sign-in
+
+- Email and password, with a confirmed email.
+- **Two-factor sign-in** with an authenticator app is required for owners, managers and auditors, and optional for workers. The database checks it too: a password alone opens no company data.
+- **Recovery codes** let people in without their phone. Each works once.
+- **Password reset** still asks for the two-factor code, and signs out every device.
+- The session lives in `httpOnly` cookies. Only the server talks to Supabase.
+
+The sign-in settings are in `supabase/config.jsonc`, and the emails in `supabase/templates`. A hosted project needs the same settings.
 
 ## Structure
 
 ```
 src/
   app/          Routes only. Each page renders one feature component.
-  features/     One folder per feature: components, hooks, utils
+  features/     One folder per feature: components, actions, queries, utils
   components/   Shared layouts and UI primitives
   config/       Paths and navigation
   lib/          Small shared helpers
+  types/        Generated database types
+supabase/
+  migrations/   Database schema and access rules
+  templates/    Emails
+  tests/        Database tests (pgTAP)
 ```
 
 A feature never imports from another feature. Shared code moves to `components` or `lib`.
