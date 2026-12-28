@@ -15,17 +15,26 @@
     "format:check": "prettier --check .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "db:start": "supabase start -x realtime,storage-api,imgproxy,edge-runtime,logflare,vector",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
+    "db:lint": "supabase db lint --schema public,private --fail-on warning",
+    "db:types": "supabase gen types typescript --schema public > src/types/database.ts && prettier --write src/types/database.ts"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.4",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.96.0",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tailwind-merge": "^3.7.3"
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@stylistic/eslint-plugin": "^6.1.1",
@@ -42,6 +51,7 @@
     "eslint-config-prettier": "^10.2.0",
     "jsdom": "^31.3.0",
     "prettier": "^3.10.3",
+    "supabase": "^3.8.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3",
     "vite": "^8.4.6",

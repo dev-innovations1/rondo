@@ -37,3 +37,22 @@ jobs:
           cache: npm
       - run: npm ci
       - run: ${{ matrix.run }}
+
+  database:
+    name: Database
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run db:start
+      - run: npm run db:lint
+      - run: npm run db:test
+      - name: Check that the generated types match the migrations
+        run: |
+          npm run db:types
+          git diff --exit-code src/types/database.ts
