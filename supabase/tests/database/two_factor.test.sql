@@ -37,7 +37,7 @@ from (values
 insert into public.membership_branches (membership_id, branch_id, company_id)
 select id, 'a0000000-0000-0000-0000-0000000000f1', company_id
 from public.memberships
-where role in ('manager', 'worker');
+where company_id = 'a0000000-0000-0000-0000-000000000000' and role in ('manager', 'worker');
 
 insert into auth.mfa_factors (id, user_id, factor_type, status, created_at, updated_at) values
   (gen_random_uuid(), '00000000-0000-0000-0000-0000000000a5', 'totp', 'verified', now(), now()),
@@ -78,7 +78,7 @@ select throws_ok(
 select is_empty($$update public.companies set name = 'X' returning id$$, 'an owner without 2FA cannot rename the company');
 select is_empty($$delete from public.memberships returning id$$, 'an owner without 2FA cannot remove people');
 select results_eq(
-  'select * from public.my_sign_in_state()', $$values (true, false, true)$$,
+  'select * from public.my_sign_in_state()', $$values (true, false, true, false)$$,
   'an owner without 2FA is told to set it up'
 );
 
@@ -100,7 +100,7 @@ select is(pg_temp.visible_rows(), 0::bigint, 'a worker who turned 2FA on must en
 select pg_temp.sign_in('00000000-0000-0000-0000-0000000000a3', 'aal1');
 select is((select count(*) from public.branches), 1::bigint, 'a worker without 2FA sees their branch');
 select results_eq(
-  'select * from public.my_sign_in_state()', $$values (true, false, false)$$,
+  'select * from public.my_sign_in_state()', $$values (true, false, false, false)$$,
   'a worker does not have to set 2FA up'
 );
 
@@ -125,12 +125,12 @@ select is((select count(*) from public.branches), 1::bigint, 'a worker who enter
 
 select pg_temp.sign_in('00000000-0000-0000-0000-0000000000c1', 'aal1');
 select results_eq(
-  'select * from public.my_sign_in_state()', $$values (false, false, false)$$,
+  'select * from public.my_sign_in_state()', $$values (false, false, false, false)$$,
   'a new user has no company yet'
 );
 select lives_ok($$select public.create_company('Company C')$$, 'a new user creates a company before setting up 2FA');
 select results_eq(
-  'select * from public.my_sign_in_state()', $$values (true, false, true)$$,
+  'select * from public.my_sign_in_state()', $$values (true, false, true, false)$$,
   'and must then set 2FA up'
 );
 select is(pg_temp.visible_rows(), 0::bigint, 'and sees no company data until they do');

@@ -9,10 +9,11 @@ export const getAccount = cache(async () => {
 
   const supabase = await createSupabaseClient();
   const { data: auth } = await supabase.auth.getClaims();
+  const userId = auth?.claims.sub ?? '';
   const { data, error } = await supabase
     .from('memberships')
-    .select('role, company:companies(name), profile:profiles(full_name)')
-    .eq('user_id', auth?.claims.sub ?? '')
+    .select('role, company:companies(id, name), profile:profiles(full_name)')
+    .eq('user_id', userId)
     .order('created_at')
     .limit(1)
     .single();
@@ -22,8 +23,10 @@ export const getAccount = cache(async () => {
   }
 
   return {
+    userId,
     name: data.profile.full_name || (auth?.claims.email ?? ''),
     role: data.role,
+    companyId: data.company.id,
     companyName: data.company.name,
   };
 });

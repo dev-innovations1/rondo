@@ -2,8 +2,8 @@
 
 import { redirect } from 'next/navigation';
 import { Links } from '@/config/paths';
+import { type FormState, getFieldErrors } from '@/lib/formState';
 import { createSupabaseClient } from '@/lib/supabase/createSupabaseClient';
-import { type FormState, getFieldErrors } from '../utils/formState';
 import { getAuthErrorMessage } from '../utils/getAuthErrorMessage';
 import { codeSchema, recoveryCodeSchema, verifySetupSchema } from '../utils/schemas';
 

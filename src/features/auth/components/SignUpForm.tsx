@@ -10,7 +10,7 @@ import { MIN_PASSWORD_LENGTH } from '../utils/schemas';
 import { AuthHeader } from './AuthHeader';
 import { AuthLink } from './AuthLink';
 
-export function SignUpForm() {
+export function SignUpForm({ invitedEmail }: { invitedEmail?: string }) {
   const [state, action] = useActionState(signUp, {});
 
   if (state.isDone) {
@@ -30,7 +30,9 @@ export function SignUpForm() {
   return (
     <>
       <AuthHeader title="Create your account">
-        For company owners. If you work at a company that uses Rondo, ask its owner to add you.
+        {invitedEmail
+          ? 'Use the email your invitation was sent to.'
+          : 'For company owners. If you work at a company that uses Rondo, ask its owner to invite you.'}
       </AuthHeader>
       <form action={action} className="flex flex-col gap-5">
         {state.error && <Notice tone="error">{state.error}</Notice>}
@@ -49,7 +51,7 @@ export function SignUpForm() {
           type="email"
           autoComplete="username"
           required
-          defaultValue={state.values?.email}
+          defaultValue={state.values?.email ?? invitedEmail}
           error={state.fieldErrors?.email}
         />
         <Field

@@ -2,9 +2,9 @@
 
 import { redirect } from 'next/navigation';
 import { Links } from '@/config/paths';
+import { type FormState, getFieldErrors, getTypedValues } from '@/lib/formState';
 import { createSupabaseClient } from '@/lib/supabase/createSupabaseClient';
 import { requireStep } from '../queries/requireStep';
-import { type FormState, getFieldErrors, getTypedValues } from '../utils/formState';
 import { createCompanySchema } from '../utils/schemas';
 
 export async function createCompany(_state: FormState, formData: FormData): Promise<FormState> {

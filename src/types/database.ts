@@ -61,6 +61,98 @@ export type Database = {
         };
         Relationships: [];
       };
+      invitation_branches: {
+        Row: {
+          branch_id: string;
+          company_id: string;
+          invitation_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          branch_id: string;
+          company_id: string;
+          invitation_id: string;
+        };
+        Update: {
+          branch_id?: string;
+          company_id?: string;
+          invitation_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'invitation_branches_branch_id_company_id_fkey';
+            columns: ['branch_id', 'company_id'];
+            isOneToOne: false;
+            referencedRelation: 'branches';
+            referencedColumns: ['id', 'company_id'];
+          },
+          {
+            foreignKeyName: 'invitation_branches_invitation_id_company_id_fkey';
+            columns: ['invitation_id', 'company_id'];
+            isOneToOne: false;
+            referencedRelation: 'invitations';
+            referencedColumns: ['id', 'company_id'];
+          },
+        ];
+      };
+      invitations: {
+        Row: {
+          company_id: string;
+          created_at: string;
+          email: string;
+          expires_at: string;
+          id: string;
+          invited_by: string | null;
+          role: Database['public']['Enums']['member_role'];
+          sent_at: string;
+          sent_count: number;
+          status: Database['public']['Enums']['invitation_status'];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          company_id: string;
+          created_at?: string;
+          email: string;
+          expires_at?: string;
+          id?: string;
+          invited_by?: string | null;
+          role: Database['public']['Enums']['member_role'];
+          sent_at?: string;
+          sent_count?: number;
+          status?: Database['public']['Enums']['invitation_status'];
+          updated_at?: string;
+        };
+        Update: {
+          company_id?: string;
+          created_at?: string;
+          email?: string;
+          expires_at?: string;
+          id?: string;
+          invited_by?: string | null;
+          role?: Database['public']['Enums']['member_role'];
+          sent_at?: string;
+          sent_count?: number;
+          status?: Database['public']['Enums']['invitation_status'];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'invitations_company_id_fkey';
+            columns: ['company_id'];
+            isOneToOne: false;
+            referencedRelation: 'companies';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'invitations_invited_by_fkey';
+            columns: ['invited_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       membership_branches: {
         Row: {
           branch_id: string;
@@ -168,17 +260,62 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      accept_invitation: { Args: { invitation: string }; Returns: undefined };
       create_company: { Args: { company_name: string }; Returns: string };
+      decline_invitation: { Args: { invitation: string }; Returns: undefined };
+      invite_person: {
+        Args: {
+          branch_ids?: string[];
+          company: string;
+          person_email: string;
+          person_role: Database['public']['Enums']['member_role'];
+        };
+        Returns: string;
+      };
+      list_people: {
+        Args: { company: string };
+        Returns: {
+          branch_ids: string[];
+          email: string;
+          full_name: string;
+          has_two_factor: boolean;
+          membership_id: string;
+          role: Database['public']['Enums']['member_role'];
+          user_id: string;
+        }[];
+      };
+      my_invitations: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          branch_names: string[];
+          company_name: string;
+          id: string;
+          invited_by: string;
+          role: Database['public']['Enums']['member_role'];
+        }[];
+      };
       my_sign_in_state: {
         Args: Record<PropertyKey, never>;
         Returns: {
           has_company: boolean;
+          has_invitation: boolean;
           has_two_factor: boolean;
           needs_two_factor: boolean;
         }[];
       };
+      renew_invitation: { Args: { invitation: string }; Returns: undefined };
+      revoke_invitation: { Args: { invitation: string }; Returns: undefined };
+      update_member: {
+        Args: {
+          branch_ids?: string[];
+          membership: string;
+          new_role: Database['public']['Enums']['member_role'];
+        };
+        Returns: undefined;
+      };
     };
     Enums: {
+      invitation_status: 'pending' | 'accepted' | 'declined' | 'revoked';
       member_role: 'owner' | 'manager' | 'worker' | 'auditor';
     };
     CompositeTypes: {
@@ -291,6 +428,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      invitation_status: ['pending', 'accepted', 'declined', 'revoked'],
       member_role: ['owner', 'manager', 'worker', 'auditor'],
     },
   },

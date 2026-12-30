@@ -3,7 +3,6 @@ import type { z } from 'zod';
 export type FormState = {
   error?: string;
   fieldErrors?: Record<string, string>;
-  /** What the person typed, so an error doesn't clear the form. Never contains a password. */
   values?: Record<string, string>;
   isDone?: boolean;
 };

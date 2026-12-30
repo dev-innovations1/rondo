@@ -32,6 +32,8 @@ export const createCompanySchema = z.object({
     .max(120, 'Use at most 120 characters.'),
 });
 
+export const answerInvitationSchema = z.object({ invitationId: z.uuid() });
+
 export const confirmSchema = z.object({
   tokenHash: z.string().min(1),
   type: z.enum(['email', 'recovery']),

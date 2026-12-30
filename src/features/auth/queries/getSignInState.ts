@@ -24,6 +24,7 @@ export const getSignInState = cache(async (): Promise<SignInState | null> => {
     hasTwoFactor: data.has_two_factor,
     needsTwoFactor: data.needs_two_factor,
     hasCompany: data.has_company,
+    hasInvitation: data.has_invitation,
     isResettingPassword: await isResettingPassword(),
   };
 });

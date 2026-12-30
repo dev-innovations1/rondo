@@ -52,7 +52,8 @@ Every company's data lives in the same tables, and PostgreSQL keeps it apart:
 | --- | --- | --- | --- | --- |
 | See branches | All | Assigned | Assigned | All |
 | See people in the company | Yes | Yes | Yes | Yes |
-| Edit the company, branches and roles | Yes | No | No | No |
+| See emails, two-factor status and invitations | Yes | No | No | Yes |
+| Invite and remove people, change roles and branches | Yes | No | No | No |
 
 A company always keeps at least one owner.
 
@@ -67,6 +68,17 @@ The local ports start at 55320, so Rondo can run next to another Supabase projec
 - The session lives in `httpOnly` cookies. Only the server talks to Supabase.
 
 The sign-in settings are in `supabase/config.jsonc`, and the emails in `supabase/templates`. A hosted project needs the same settings.
+
+## Invitations
+
+An owner invites an email address with a role and, for managers and workers, their branches.
+
+- **The email holds no secret.** Only someone signed in with that confirmed address can accept, so a forwarded email lets nobody else in.
+- Invitations work for 7 days. An owner can send one again or withdraw it.
+- A company can send 50 invitations a day, and each one 5 times, so Rondo can't be used for spam.
+- An account belongs to one company.
+
+The app sends these emails over SMTP. Set `SMTP_URL`, `EMAIL_FROM` and `APP_URL` as in `.env.example`.
 
 ## Structure
 
