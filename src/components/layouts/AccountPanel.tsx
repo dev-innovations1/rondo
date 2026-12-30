@@ -2,20 +2,13 @@ import { LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { SubmitButton } from '@/components/ui/SubmitButton';
 import { Links } from '@/config/paths';
+import { ROLE_LABELS, type Role } from '@/config/roles';
 import { getInitials } from '@/lib/getInitials';
-import type { Database } from '@/types/database';
 
 export type Account = {
   name: string;
-  role: Database['public']['Enums']['member_role'];
+  role: Role;
   companyName: string;
-};
-
-const ROLE_LABELS: Record<Account['role'], string> = {
-  owner: 'Owner',
-  manager: 'Manager',
-  worker: 'Worker',
-  auditor: 'Auditor',
 };
 
 type AccountPanelProps = {

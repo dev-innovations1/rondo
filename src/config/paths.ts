@@ -6,7 +6,13 @@ export const Paths = {
   incidents: { index: 'incidents' },
   tasks: { index: 'tasks' },
   reports: { index: 'reports' },
-  team: { index: 'team' },
+  team: {
+    index: 'team',
+    invite: 'invite',
+    people: 'people',
+    branches: 'branches',
+    newBranch: 'branches/new',
+  },
   auditLog: { index: 'audit-log' },
   billing: { index: 'billing' },
   security: { index: 'security' },
@@ -15,6 +21,7 @@ export const Paths = {
   forgotPassword: { index: 'forgot-password' },
   confirm: { index: 'confirm' },
   newPassword: { index: 'new-password' },
+  join: { index: 'join' },
   createCompany: { index: 'create-company' },
   twoFactor: {
     index: 'two-factor',
@@ -31,4 +38,5 @@ export const PUBLIC_LINKS: string[] = [
   Links.signUp.index,
   Links.forgotPassword.index,
   Links.confirm.index,
+  Links.join.index,
 ];

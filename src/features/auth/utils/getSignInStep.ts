@@ -5,16 +5,18 @@ export type SignInState = {
   hasTwoFactor: boolean;
   needsTwoFactor: boolean;
   hasCompany: boolean;
+  hasInvitation: boolean;
   isResettingPassword: boolean;
 };
 
 export type SignInStep =
-  'signIn' | 'twoFactorCode' | 'newPassword' | 'createCompany' | 'twoFactorSetup' | 'done';
+  'signIn' | 'twoFactorCode' | 'newPassword' | 'join' | 'createCompany' | 'twoFactorSetup' | 'done';
 
 export const STEP_LINKS: Record<SignInStep, string> = {
   signIn: Links.signIn.index,
   twoFactorCode: Links.twoFactor.index,
   newPassword: Links.newPassword.index,
+  join: Links.join.index,
   createCompany: Links.createCompany.index,
   twoFactorSetup: Links.twoFactor.setup,
   done: Links.index,
@@ -35,7 +37,7 @@ export function getSignInStep(state: SignInState | null): SignInStep {
   }
 
   if (!state.hasCompany) {
-    return 'createCompany';
+    return state.hasInvitation ? 'join' : 'createCompany';
   }
 
   if (state.needsTwoFactor && !state.hasTwoFactor) {

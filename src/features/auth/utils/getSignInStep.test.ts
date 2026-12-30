@@ -6,6 +6,7 @@ const READY_OWNER: SignInState = {
   hasTwoFactor: true,
   needsTwoFactor: true,
   hasCompany: true,
+  hasInvitation: false,
   isResettingPassword: false,
 };
 
@@ -36,10 +37,13 @@ describe('getSignInStep', () => {
         hasTwoFactor: false,
         needsTwoFactor: false,
         hasCompany: false,
+        hasInvitation: false,
         isResettingPassword: false,
       },
       'createCompany',
     ],
+    ['an invited person', { ...READY_OWNER, hasCompany: false, hasInvitation: true }, 'join'],
+    ['someone invited to a second company', { ...READY_OWNER, hasInvitation: true }, 'done'],
     [
       'a password reset with 2FA asks for the code first',
       { ...READY_OWNER, passedTwoFactor: false, isResettingPassword: true },
